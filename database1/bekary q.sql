@@ -1,3 +1,4 @@
+
 CREATE DATABASE BakeryManagement
 ON PRIMARY
 (
@@ -32,8 +33,6 @@ LOG ON
 );
 GO
 
---first three tables 
-
 USE BakeryManagement;
 GO
 
@@ -67,5 +66,28 @@ CREATE TABLE Products (
     Category      NVARCHAR(50)
 );
 
+CREATE TABLE Recipes (
+    ProductID        INT NOT NULL,
+    IngredientID     INT NOT NULL,
+    QuantityRequired DECIMAL(10,2) NOT NULL,
+    Unit             NVARCHAR(20)  NOT NULL,
+    CONSTRAINT PK_Recipes PRIMARY KEY (ProductID, IngredientID),
+    CONSTRAINT FK_Recipes_Products
+        FOREIGN KEY (ProductID) REFERENCES Products(ProductID),
+    CONSTRAINT FK_Recipes_Ingredients
+        FOREIGN KEY (IngredientID) REFERENCES Ingredients(IngredientID)
+);
 
+CREATE TABLE Order_Details (
+    OrderID   INT NOT NULL,
+    ProductID INT NOT NULL,
+    Quantity  INT NOT NULL CHECK (Quantity > 0),
+    UnitPrice DECIMAL(10,2) NOT NULL,
+    Subtotal  AS (Quantity * UnitPrice) PERSISTED,
+    CONSTRAINT PK_Order_Details PRIMARY KEY (OrderID, ProductID),
+    CONSTRAINT FK_OD_Products
+        FOREIGN KEY (ProductID) REFERENCES Products(ProductID)
+) ON SecondaryFG;
+GO
 
+SELECT name FROM sys.tables ORDER BY name;
